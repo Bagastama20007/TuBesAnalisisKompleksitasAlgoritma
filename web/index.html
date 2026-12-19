@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Kompleksitas Algoritma — Skuad FIFA (Kelompok YRM)</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Analisis Kompleksitas Algoritma</h1>
+      <p>Simulasi Kombinasi & Permutasi Lineup Pemain FIFA (Iteratif vs Rekursif)</p>
+    </div>
+    <span class="badge">Kelompok ... • S1 Informatika</span>
+  </header>
+
+  <main class="container">
+    <!-- BAGIAN 1: Data Pemain & Filter Klub (Bisa Ketik + Dropdown) -->
+    <section class="card">
+      <div class="section-header">
+        <h2>1. Dataset Skuad FIFA (<span id="squadCount">0</span> Pemain Ditampilkan)</h2>
+        <span class="sub-info" id="datasetStatus">Memuat skuad_fifa.csv...</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="form-group">
+          <label for="clubInput">Cari / Pilih Klub (Ketik Nama Klub atau Klik Dropdown)</label>
+          <div class="combo-input-wrap">
+            <input
+              type="text"
+              id="clubInput"
+              list="clubList"
+              placeholder="Ketik nama klub (misal: Real Madrid) atau kosongkan..."
+              autocomplete="off"
+            />
+            <button type="button" id="clearClubBtn" class="btn-secondary" title="Tampilkan Semua Klub">
+              Semua Klub
+            </button>
+          </div>
+          <datalist id="clubList"></datalist>
+        </div>
+
+        <div class="form-group">
+          <label for="sortSelect">Urutkan Pemain Berdasarkan</label>
+          <select id="sortSelect">
+            <option value="OVR_DESC">Overall Rating (Tertinggi → Terendah)</option>
+            <option value="NAME_ASC">Nama Pemain (A → Z)</option>
+            <option value="POS_ASC">Posisi (A → Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper squad-table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama Pemain</th>
+              <th>Posisi</th>
+              <th>Klub</th>
+              <th>Overall (OVR)</th>
+            </tr>
+          </thead>
+          <tbody id="squadTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BAGIAN 2: Konfigurasi Pengujian Algoritma -->
+    <section class="card control-panel">
+      <div class="section-header">
+        <h2>2. Konfigurasi Pengujian Algoritma</h2>
+        <span class="sub-info" id="clubSizeNote">Ukuran pemain mengikuti jumlah pemain terpilih</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="methodSelect">Metode Pendekatan</label>
+          <select id="methodSelect">
+            <option value="BOTH" selected>Bandingkan Keduanya (Iteratif vs Rekursif)</option>
+            <option value="ITERATIVE">Iteratif Saja</option>
+            <option value="RECURSIVE">Rekursif Saja</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="algoTypeSelect">Jenis Perhitungan Lineup</label>
+          <select id="algoTypeSelect">
+            <option value="BOTH" selected>Kombinasi C(n, r) & Permutasi P(n, r)</option>
+            <option value="COMBINATION">Kombinasi C(n, r) Saja</option>
+            <option value="PERMUTATION">Permutasi P(n, r) Saja</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="nInput">Total Pemain Klub — <code>n</code> (Input Size)</label>
+          <input type="number" id="nInput" min="1" max="25000" value="25" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="rInput">Ukuran Starting Lineup — <code>r</code></label>
+          <input type="number" id="rInput" min="0" max="50" value="11" />
+        </div>
+
+        <div class="form-group checkbox-center">
+          <label class="checkbox-label">
+            <input type="checkbox" id="safeGuard" checked />
+            Proteksi hang browser (Batasi <code>n ≤ 28</code> pada Rekursif Kombinasi)
+          </label>
+        </div>
+
+        <div class="form-group action-group">
+          <button id="runBtn" class="btn-primary">Jalankan Analisis</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN 3: Tabel Perbandingan Running Time -->
+    <section class="card">
+      <div class="section-header">
+        <h2>3. Tabel Perbandingan Running Time: Iteratif vs Rekursif</h2>
+        <span class="sub-info" id="activeConfigBadge">Input: n = 25, r = 11</span>
+      </div>
+      <div class="table-wrapper">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Kasus Uji</th>
+              <th>Metode</th>
+              <th>Kompleksitas Waktu (Big-O)</th>
+              <th>Running Time (ms)</th>
+              <th>Jumlah Operasi / Call</th>
+              <th>Hasil Perhitungan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BAGIAN 4: Visualisasi Grafik Running Time -->
+    <section class="card">
+      <div class="section-header">
+        <h2>4. Visualisasi Grafik Running Time (ms)</h2>
+        <div class="chart-controls">
+          <label for="scaleSelect" class="sub-label">Skala Sumbu Y:</label>
+          <select id="scaleSelect" class="compact-select">
+            <option value="logarithmic" selected>Logaritmik (Semua Garis Terlihat Jelas)</option>
+            <option value="linear">Linear (Proporsi Nyata)</option>
+          </select>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="runningTimeChart"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
